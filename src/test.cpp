@@ -84,7 +84,7 @@ void loop() {
   delay(1000);
 
   Serial.println("5. Both motors forward");
-  setLeftMotor(-1);
+  setLeftMotor(1);
   setRightMotor(1);
   delay(1000);
 
