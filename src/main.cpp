@@ -76,6 +76,16 @@ void setup() {
 
 }
 
+void idleServo(){
+  servo.write(SERVO_MIN);
+}
+
+void hardBreak(){
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, HIGH);
+}
 void loop() {
   currentMillis = millis();
 
@@ -125,9 +135,6 @@ void handleServo() {
     servo.write(currentServoAngle);
   }
 }
-void idleServo(){
-  servo.write(SERVO_MIN);
-}
 
 //MOTOR SETTINGS
 void setMotor(int forwardPin, int reversePin, int state) {
@@ -146,12 +153,6 @@ void setMotor(int forwardPin, int reversePin, int state) {
 void handleDrive() {
   setMotor(IN1, IN2, rightState);
   setMotor(IN3, IN4, leftState);
-}
-void hardBreak(){
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, HIGH);
 }
 
 //SAW SETTINGS
