@@ -191,7 +191,7 @@ void readBluetooth() {
       int secondComma = receivedData.indexOf(',', firstComma + 1);
       int thirdComma = receivedData.indexOf(',', secondComma + 1);
 
-      if (firstComma != -1 && secondComma != -1) {
+      if (firstComma != -1 && secondComma != -1 && thirdComma != -1) {
         leftState = receivedData.substring(0, firstComma).toInt();
 
         rightState = receivedData.substring(
