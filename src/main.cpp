@@ -17,8 +17,8 @@ String receivedData = "";
 int leftState = 0;
 int rightState = 0;
 int flipperState = 0;
+int sawState = 0;
 bool connected = false;
-
 
 //pins
 #define IN1 0
@@ -28,17 +28,28 @@ bool connected = false;
 #define SERVO_PIN 0
 
 //SERVO PARAMETERS
-ESP32Servo servo;
 #define SERVO_MAX 180
 #define SERVO_MIN 0
 #define SERVO_STEP 4
 #define SERVO_DELAY 20
+Servo servo;
 int currentServoAngle = SERVO_MIN;
 int targetServoAngle = 0;
+
+//SAW Parameters
+Servo sawEsc;
+#define SAW_PIN 0              
+#define SAW_IDLE_US 1000        // 1000 for one-way ESC; 1500 for bidirectional center-stop
+#define SAW_BOOST_US 1950       // High throttle burst to spin up fast
+#define SAW_CRUISE_US 1550      // Safe continuous throttle after boost
+#define SAW_BOOST_MS 400        // Max boost duration before stepping down
+int prevSawState = 0;
+unsigned long sawBoostStartMillis = 0;
 
 //setting up
 void setup_servo();
 void setup_communication();
+void setup_saw();
 
 //control
 void handleDrive();
@@ -84,7 +95,6 @@ void loop() {
     }
 
 }
-
 
 
 //SERVO SETTINGS
@@ -134,14 +144,37 @@ void setMotor(int forwardPin, int reversePin, int state) {
 }
 
 void handleDrive() {
-  setMotor(IN1, IN2, leftState);
-  setMotor(IN3, IN4, rightState);
+  setMotor(IN1, IN2, rightState);
+  setMotor(IN3, IN4, leftState);
 }
 void hardBreak(){
   digitalWrite(IN1, HIGH);
   digitalWrite(IN2, HIGH);
   digitalWrite(IN3, HIGH);
   digitalWrite(IN4, HIGH);
+}
+
+//SAW SETTINGS
+void setup_saw() {
+  sawEsc.attach(SAW_PIN, 1000, 2000);
+  sawEsc.writeMicroseconds(SAW_IDLE_US);
+}
+
+void handleSaw() {
+  if (sawState == 1 && prevSawState == 0) {
+    sawBoostStartMillis = currentMillis;
+  }
+  prevSawState = sawState;
+
+  if (sawState == 1) {
+    if (currentMillis - sawBoostStartMillis <= SAW_BOOST_MS) {
+      sawEsc.writeMicroseconds(SAW_BOOST_US);
+    } else {
+      sawEsc.writeMicroseconds(SAW_CRUISE_US);
+    }
+  } else {
+    sawEsc.writeMicroseconds(SAW_IDLE_US);
+  }
 }
 
 //COMMUNICATION SETTINGS
@@ -152,10 +185,11 @@ void readBluetooth() {
   while (SerialBT.available()) {
     char c = SerialBT.read();
     
-    //left, right, servo
+    //left, right, servo, saw
     if (c == '\n') {
       int firstComma = receivedData.indexOf(',');
       int secondComma = receivedData.indexOf(',', firstComma + 1);
+      int thirdComma = receivedData.indexOf(',', secondComma + 1);
 
       if (firstComma != -1 && secondComma != -1) {
         leftState = receivedData.substring(0, firstComma).toInt();
@@ -165,7 +199,10 @@ void readBluetooth() {
         ).toInt();
 
         flipperState = receivedData.substring(
-          secondComma + 1
+          secondComma + 1, thirdComma
+        ).toInt();
+        sawState = receivedData.substring(
+          thirdComma+1
         ).toInt();
       }
 
