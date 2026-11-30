@@ -83,14 +83,13 @@ void loop() {
         idleServo();
     }
 
-  prevMillis = currentMillis;
 }
 
 
 
 //SERVO SETTINGS
 void setup_servo(){
-  servo.attach(SERVO_PIN, SERVO_MIN, SERVO_MAX);
+  servo.attach(SERVO_PIN);
   servo.write(SERVO_MIN);
 }
 
@@ -121,16 +120,28 @@ void idleServo(){
 }
 
 //MOTOR SETTINGS
-void handleDrive(){
-  digitalWrite();
-  digitalWrite();
+void setMotor(int forwardPin, int reversePin, int state) {
+  if (state > 0) {
+    digitalWrite(forwardPin, HIGH);
+    digitalWrite(reversePin, LOW);
+  } else if (state < 0) {
+    digitalWrite(forwardPin, LOW);
+    digitalWrite(reversePin, HIGH);
+  } else {
+    digitalWrite(forwardPin, LOW);
+    digitalWrite(reversePin, LOW);
+  }
 }
 
+void handleDrive() {
+  setMotor(IN1, IN2, leftState);
+  setMotor(IN3, IN4, rightState);
+}
 void hardBreak(){
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, LOW);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, HIGH);
 }
 
 //COMMUNICATION SETTINGS
